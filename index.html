@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0ea5e9" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Китай — план (города → дни)</title>
+
+<link rel="manifest" href="./app.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+<style>
+
+  :root{
+    --bg:#f2f2f7; --card:rgba(255,255,255,.80); --text:#0b0b0f; --muted:#6b7280;
+    --stroke:rgba(17,24,39,.10); --shadow:0 10px 28px rgba(0,0,0,.10);
+    --r:20px; --tap:44px;
+
+    --bj:#64748b; --cq:#0ea5e9; --zjj:#22c55e; --fh:#f59e0b; --ys:#a855f7; --gz:#ef4444;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --card:rgba(28,28,30,.82); --text:#ffffff; --muted:#a1a1aa;
+      --stroke:rgba(255,255,255,.12); --shadow:0 12px 34px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1000px 700px at 10% -10%, rgba(14,165,233,.16), transparent 55%),
+      radial-gradient(900px 650px at 95% 5%, rgba(168,85,247,.14), transparent 55%),
+      radial-gradient(900px 700px at 15% 110%, rgba(34,197,94,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Segoe UI,Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.32;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:12px 12px 28px}
+  h1{margin:0; font-size:17px; font-weight:900; letter-spacing:.2px}
+  .sub{margin-top:6px; color:var(--muted); font-size:12.5px}
+  header{
+    position:sticky; top:10px; z-index:30;
+    background:var(--card); border:1px solid var(--stroke);
+    border-radius:var(--r); padding:12px; box-shadow:var(--shadow);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .chip{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 11px; border-radius:999px;
+    background: rgba(14,165,233,.12);
+    border: 1px solid rgba(14,165,233,.18);
+    font-size:12.5px; font-weight:850;
+    user-select:none;
+    text-decoration:none;
+    color:inherit;
+  }
+  .chip.gray{
+    background: rgba(107,114,128,.12);
+    border: 1px solid rgba(107,114,128,.18);
+    font-weight:750;
+  }
+  .chip.action{background: rgba(17,24,39,.08); border:1px solid rgba(17,24,39,.10);}
+  @media (prefers-color-scheme: dark){
+    .chip.action{background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14);}
+  }
+  .dot{width:10px; height:10px; border-radius:50%}
+  .warn{
+    margin-top:10px;
+    background: rgba(245,158,11,.16);
+    border: 1px solid rgba(245,158,11,.28);
+    padding:11px; border-radius:16px;
+    font-size:12.5px;
+  }
+  details.city{
+    margin:12px 0;
+    border-radius:var(--r);
+    background:var(--card);
+    border:1px solid var(--stroke);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  details.city > summary{
+    cursor:pointer; list-style:none; padding:14px;
+    display:flex; justify-content:space-between; gap:12px; align-items:center;
+  }
+  details.city > summary::-webkit-details-marker{display:none}
+  .cityLeft{display:flex; gap:10px; align-items:center}
+  .cityBadge{width:14px; height:14px; border-radius:6px}
+  .cityTitle{display:flex; flex-direction:column; gap:2px}
+  .cityTitle .t{font-size:15px; font-weight:950}
+  .cityTitle .m{font-size:12.5px; color:var(--muted)}
+  .cityRight{color:var(--muted); font-size:12px; white-space:nowrap}
+  details.day{
+    margin:10px 12px 12px;
+    border-radius:18px;
+    background: rgba(255,255,255,.06);
+    border:1px solid var(--stroke);
+    overflow:hidden;
+  }
+  @media (prefers-color-scheme: light){
+    details.day{ background: rgba(255,255,255,.55); }
+  }
+  details.day > summary{
+    cursor:pointer; list-style:none; padding:12px;
+    display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+  }
+  details.day > summary::-webkit-details-marker{display:none}
+  .sumLeft{display:flex; gap:10px}
+  .badge{width:10px; height:10px; border-radius:50%; margin-top:4px}
+  .sumTitle{display:flex; flex-direction:column; gap:2px}
+  .sumTitle .t{font-size:14px; font-weight:950}
+  .sumTitle .m{font-size:12.5px; color:var(--muted)}
+  .sumRight{color:var(--muted); font-size:12px; padding-top:2px; white-space:nowrap}
+  .content{padding:0 12px 12px}
+  .grid{display:grid; grid-template-columns:1fr; gap:12px}
+  @media(min-width:900px){ .grid{grid-template-columns: 1.25fr .75fr} }
+  .card{
+    background: rgba(255,255,255,.04);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    padding:12px;
+  }
+  @media (prefers-color-scheme: light){
+    .card{ background: rgba(255,255,255,.62); }
+  }
+  .card h3{margin:0 0 8px; font-size:13.5px; font-weight:950}
+  ul{margin:8px 0 0 18px; padding:0}
+  li{margin:6px 0; font-size:13.5px}
+  .sep{height:1px; background:var(--stroke); margin:12px 0}
+  .mini{color:var(--muted); font-size:12px; margin-top:10px}
+  .copyBox{display:flex; flex-direction:column; gap:10px}
+  .copyBlock{display:flex; flex-direction:column; gap:8px}
+  textarea.copy{
+    width:100%;
+    min-height:82px;
+    border-radius:16px;
+    border:1px solid rgba(17,24,39,.18);
+    padding:11px 12px;
+    font-size:13.5px;
+    line-height:1.25;
+    resize:vertical;
+    background: rgba(255,255,255,.92);
+    color:#0b0b0f;
+  }
+  @media (prefers-color-scheme: dark){
+    textarea.copy{
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+  }
+  .btns{display:flex; gap:10px; flex-wrap:wrap}
+  button{
+    min-height: var(--tap);
+    padding: 12px 14px;
+    border:0;
+    border-radius:16px;
+    font-weight:950;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .btnCopy{background:#111827; color:#fff}
+  @media (prefers-color-scheme: dark){
+    .btnCopy{background:#ffffff; color:#111827}
+  }
+  .btnMap{background: rgba(14,165,233,.18); color: var(--text); border: 1px solid rgba(14,165,233,.22);}
+  .stickyHelp{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(17,24,39,.92); color:#fff;
+    padding:10px 12px; border-radius:999px;
+    box-shadow:var(--shadow);
+    font-size:12px; font-weight:900;
+    z-index:20;
+    max-width: calc(100% - 24px);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  @media (prefers-color-scheme: dark){
+    .stickyHelp{background: rgba(255,255,255,.92); color:#111827}
+  }
+  @media (min-width: 420px) and (max-width: 520px){
+    .wrap{padding-left:14px; padding-right:14px}
+  }
+
+
+  .progressWrap{
+    margin-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .progressTop{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:baseline;
+  }
+  .progressTop .left{font-size:12.5px; color:var(--muted); font-weight:800}
+  .progressTop .right{font-size:12.5px; color:var(--muted); font-weight:900; white-space:nowrap}
+  .bar{
+    width:100%;
+    height:10px;
+    border-radius:999px;
+    background: rgba(107,114,128,.20);
+    border:1px solid rgba(107,114,128,.22);
+    overflow:hidden;
+  }
+  .bar > div{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background: linear-gradient(90deg, rgba(14,165,233,.85), rgba(168,85,247,.85));
+  }
+  .todayPill{
+    display:inline-flex; gap:8px; align-items:center;
+    padding:8px 10px; border-radius:999px;
+    background: rgba(34,197,94,.14);
+    border:1px solid rgba(34,197,94,.22);
+    font-size:12.5px; font-weight:900;
+    width:fit-content;
+  }
+
+
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+</head>
+
+
+<body id="top">
+<div class="wrap">
+  <header>
+    <h1>🇨🇳 Китай — города → дни (8–23 апреля)</h1>
+    <div class="sub">Уровень 1: город (диапазон дат). Внутри — дни. Большую нижнюю панель убрал, чтобы не перекрывать контент.</div>
+
+    <div class="row">
+      <div class="chip">🧭 <b>8–23 апреля</b></div>
+      <a class="chip action" href="#top" onclick="expandAll(true); return false;">Развернуть всё</a>
+      <a class="chip action" href="#top" onclick="expandAll(false); return false;">Свернуть всё</a>
+      <a class="chip action" href="#top" onclick="scrollTopSmooth(); return false;">Вверх</a>
+      <a class="chip action" href="#top" onclick="exportICS(); return false;">📆 В календарь</a>
+    </div>
+
+    <div class="warn">
+      ⚠️ <b>Поезда:</b> расписание/номера могут меняться. Здесь направления + удобные запросы.
+      Перед покупкой проверьте в Trip/12306 и впишите номер поезда в поле «Ваш поезд».
+    </div>
+  </header>
+
+  
+
+<main>
+  <section class="screen active" id="screen-route" aria-label="Маршрут">
+    
+
+  
+<details class="city" id="city01">
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--bj)"></div>
+      <div class="cityTitle">
+        <div class="t">Перелёты (Пекин)</div>
+        <div class="m">8 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day01">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--bj)"></div>
+      <div class="sumTitle">
+        <div class="t">8 апреля (ср) — ✈ Москва → Пекин</div>
+        <div class="m">MU2076 • 17:15 SVO → 05:30 (+1) PKX</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>✈️ Перелёт</h3><ul><li>Рейс: MU2076</li>
+<li>Вылет: 17:15 • Москва Шереметьево (SVO)</li>
+<li>Прилёт: 05:30 (+1) • Пекин Дасин (PKX / 北京大兴国际机场)</li></ul><div class='sep'></div>
+<h3>🧳 Подсказки</h3><ul><li>Паспорт/посадочные под рукой.</li>
+<li>Проверь: Alipay, Trip.com.</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=北京大兴国际机场' target='_blank' rel='noopener'>🟦 Amap: PKX</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c01_01" readonly>北京大兴国际机场 (Beijing Daxing International Airport, PKX)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c01_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('北京大兴国际机场')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+<details class="city" id="city02">
+<b>Как искать в Amap:</b>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="hotpot_search">重庆火锅</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('hotpot_search')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('重庆火锅')">🟦 Открыть в Amap</button>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <b>Попросить не острый бульон:</b>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="hotpot_mild">我们想要不辣的锅底。</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('hotpot_mild')">📋 Скопировать</button>
+    </div>
+  </div>
+
+  <b>Инь‑ян (половина острый / половина не острый):</b>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="hotpot_yinyang">我们要鸳鸯锅，一半辣，一半不辣。</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('hotpot_yinyang')">📋 Скопировать</button>
+    </div>
+  </div>
+
+  <b>Я плохо переношу острое:</b>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="hotpot_no_spicy">我不太能吃辣。</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('hotpot_no_spicy')">📋 Скопировать</button>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <b>Безопасные продукты:</b>
+  <ul>
+    <li>牛肉 — говядина</li>
+    <li>羊肉 — баранина</li>
+    <li>土豆片 — картофель</li>
+    <li>金针菇 — грибы эноки</li>
+    <li>豆腐 — тофу</li>
+  </ul>
+
+  <div class="mini">Совет: если сомневаешься — заказывай 清汤锅 (полностью не острый бульон).
+<div class="sep"></div>
+<b>📖 Полное руководство по хот-поту (для справки):</b>
+<div style="margin-top:6px;">
+  <a href="https://radiotochki.net/blog/travel/kitayskiy-hot-pot-hogo-polnoe-rukovodstvo-dlya-novichkov-ot-vybora-bulona-do-sekretov-sousa.html" 
+     target="_blank" 
+     style="display:inline-block;padding:10px 14px;background:#f5f5f5;border-radius:12px;text-decoration:none;">
+     Открыть статью про хот-пот
+  </a>
+</div>
+</div>
+</div>
+
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--cq)"></div>
+      <div class="cityTitle">
+        <div class="t">Чунцин</div>
+        <div class="m">9–11 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day02">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--cq)"></div>
+      <div class="sumTitle">
+        <div class="t">9 апреля (чт) — ✈ Пекин → Чунцин + 🏨 заселение</div>
+        <div class="m">MU6681 • 07:15 PKX → 10:00 CKG T3 • Отель 9–12 апр</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>✈️ Перелёт</h3><ul><li>Рейс: MU6681</li>
+<li>Вылет: 07:15 • Пекин Дасин (PKX)</li>
+<li>Прилёт: 10:00 • Чунцин Цзянбэй (CKG) T3</li></ul><div class='sep'></div>
+<h3>🏨 Отель (Чунцин) — 9–12 апреля</h3><ul><li>HONGYADONG HOLIDAY RIVERSIDE HOTEL</li>
+<li>Китайский адрес: (замените на точный из Trip)</li></ul><div class='sep'></div>
+<h3>🚖 Аэропорт CKG → отель</h3><ul><li>DiDi/такси: 35–60 минут • ¥80–150 (ориентир)</li>
+<li>Метро возможно, но с багажом такси проще.</li></ul><div class='sep'></div>
+<h3>🌙 Вечер рядом</h3><ul><li>洪崖洞 (Hongyadong) — лучше в темноте</li>
+<li>Набережная/виды</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=重庆江北国际机场%20T3' target='_blank' rel='noopener'>🟦 Amap: 重庆江北国际机场 T3</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c02_01" readonly>重庆江北国际机场T3 (Chongqing Jiangbei International Airport T3, CKG)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c02_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('重庆江北国际机场 T3')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c02_02" readonly>重庆假日江畔酒店（解放碑洪崖洞店）
+重庆市渝中区沧白路73号 永中国际大厦15楼（英文地址转写，建议用Trip中文地址替换）</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c02_02')">📋 Скопировать</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c02_03" readonly>洪崖洞</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c02_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('洪崖洞')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day03">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--cq)"></div>
+      <div class="sumTitle">
+        <div class="t">10 апреля (пт) — Чунцин: прогулки и виды 🌃</div>
+        <div class="m">Liziba • Kuixinglou • Raffles City • канатка</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>李子坝 (Liziba) — метро в доме</li>
+<li>魁星楼 (Kuixinglou) — “уровни города”</li>
+<li>来福士广场 (Raffles City)</li>
+<li>长江索道 — канатка через реку (по желанию)</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=李子坝' target='_blank' rel='noopener'>🟦 Amap: 李子坝</a><a class='chip gray' href='https://uri.amap.com/search?keyword=魁星楼' target='_blank' rel='noopener'>🟦 Amap: 魁星楼</a><a class='chip gray' href='https://uri.amap.com/search?keyword=来福士广场%20重庆' target='_blank' rel='noopener'>🟦 Amap: 来福士广场 重庆</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c03_01" readonly>李子坝</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c03_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('李子坝')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c03_02" readonly>魁星楼</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c03_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('魁星楼')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c03_03" readonly>长江索道</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c03_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('长江索道')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day04">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--cq)"></div>
+      <div class="sumTitle">
+        <div class="t">11 апреля (сб) — Чунцин: свободный день + подготовка к поезду 🚄</div>
+        <div class="m">Собрать вещи • проверить билеты • 重庆北站</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>✅ Что сделать</h3><ul><li>Проверить в Trip/12306: поезд на 12 апреля</li>
+<li>Сохранить адреса вокзалов/отелей</li>
+<li>Заранее сохранить точку: 重庆北站 (Chongqing North)</li></ul><div class='sep'></div>
+<h3>🔎 Поиск поезда</h3><ul><li>Trip/12306: 重庆北站 → 张家界西站 (дата: 4月12日)</li>
+<li>Впишите номер/время в поле «Ваш поезд».</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=重庆北站' target='_blank' rel='noopener'>🟦 Amap: 重庆北站</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c04_01" readonly>重庆北站 (Chongqing North Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c04_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('重庆北站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c04_02" readonly>Trip/12306 поиск: 重庆北站 → 张家界西站 (дата: 4月12日)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c04_02')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+<details class="city" id="city03">
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--zjj)"></div>
+      <div class="cityTitle">
+        <div class="t">Чжанцзяцзе</div>
+        <div class="m">12–14 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day05">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--zjj)"></div>
+      <div class="sumTitle">
+        <div class="t">12 апреля (вс) — 🚄 Чунцин → Чжанцзяцзе + 🏨 заселение</div>
+        <div class="m">Отель Manyuan Resort Hotel • 12–15 апр</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🚄 Поезд (покупка/поиск)</h3><ul><li>Откуда: 重庆北站 (Chongqing North)</li>
+<li>Куда: 张家界西站 (Zhangjiajie West)</li>
+<li>Дата: 4月12日 • Ваш поезд: ____ ____–____</li>
+<li>Обычно выбирайте G/D (скоростные) или удобные по времени.</li>
+<li>На вокзал: за 45–60 минут (паспорт вместо билета).</li></ul><div class='sep'></div>
+<h3>🏨 Отель (Чжанцзяцзе) — 12–15 апреля</h3><ul><li>Manyuan Resort Hotel</li>
+<li>Район: Wulingyuan (武陵源区)</li>
+<li>Китайский адрес: (вставьте из Trip)</li></ul><div class='sep'></div>
+<h3>🚖 Станция → отель</h3><ul><li>DiDi/такси: 40–60 минут • ¥80–120 (ориентир)</li>
+<li>Ставьте точку по китайскому адресу из брони.</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=张家界西站' target='_blank' rel='noopener'>🟦 Amap: 张家界西站</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c05_01" readonly>张家界西站 (Zhangjiajie West Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c05_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('张家界西站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c05_02" readonly>Trip/12306 поиск: 重庆北站 → 张家界西站 • 4月12日</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c05_02')">📋 Скопировать</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c05_03" readonly>曼缘度假酒店（张家界国家森林公园标志门店）
+张家界市武陵源区吴家峪居委会卢家坡（靠近：武陵源标志门/国家森林公园标志门）（建议用Trip中文地址替换）</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c05_03')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day06">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--zjj)"></div>
+      <div class="sumTitle">
+        <div class="t">13 апреля (пн) — 🏔 Парк Аватара: классический маршрут</div>
+        <div class="m">Bailong → Yuanjiajie → Tianzi</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>Вход: 武陵源标志门</li>
+<li>百龙天梯 (Bailong Elevator) — наверх</li>
+<li>袁家界 (Yuanjiajie) — «Аватар»</li>
+<li>Автобус → 天子山 (Tianzi Mountain)</li>
+<li>Спуск автобусом/канаткой</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c06_01" readonly>武陵源标志门</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c06_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('武陵源标志门')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c06_02" readonly>百龙天梯</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c06_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('百龙天梯')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c06_03" readonly>袁家界</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c06_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('袁家界')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c06_04" readonly>天子山</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c06_04')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('天子山')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day07">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--zjj)"></div>
+      <div class="sumTitle">
+        <div class="t">14 апреля (вт) — 🏞 Чжанцзяцзе: второй день (спокойнее)</div>
+        <div class="m">Golden Whip Stream / Ten-mile Gallery</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 Маршрут</h3><ul><li>金鞭溪 (Golden Whip Stream)</li>
+<li>十里画廊 (Ten-mile Gallery)</li>
+<li>Вечером — ранний сон (завтра переезд)</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c07_01" readonly>金鞭溪</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c07_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('金鞭溪')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c07_02" readonly>十里画廊</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c07_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('十里画廊')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+<details class="city" id="city04">
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--fh)"></div>
+      <div class="cityTitle">
+        <div class="t">Фэнхуан</div>
+        <div class="m">15 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day08">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--fh)"></div>
+      <div class="sumTitle">
+        <div class="t">15 апреля (ср) — 🚄 Чжанцзяцзе → Фэнхуан + 🏨 1 ночь</div>
+        <div class="m">Shuyi Homestay • 15–16 апр</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🚄 Поезд (поиск)</h3><ul><li>Откуда: 张家界西站</li>
+<li>Куда: 凤凰古城站 (Fenghuang Gucheng)</li>
+<li>Дата: 4月15日 • Ваш поезд: ____ ____–____</li></ul><div class='sep'></div>
+<h3>🏨 Отель (Фэнхуан) — 15–16 апреля</h3><ul><li>Shuyi Homestay</li>
+<li>Китайский адрес: (вставьте из Trip)</li></ul><div class='sep'></div>
+<h3>🚖 Станция → старый город</h3><ul><li>DiDi/такси: ~20 минут • ¥20–35</li>
+<li>Вечером обязательна прогулка — самый красивый свет.</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=凤凰古城站' target='_blank' rel='noopener'>🟦 Amap: 凤凰古城站</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c08_01" readonly>凤凰古城站 (Fenghuang Gucheng Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c08_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('凤凰古城站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c08_02" readonly>凤凰古城</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c08_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('凤凰古城')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c08_03" readonly>Trip/12306 поиск: 张家界西站 → 凤凰古城站 • 4月15日</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c08_03')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+<details class="city" id="city05">
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--ys)"></div>
+      <div class="cityTitle">
+        <div class="t">Яншо</div>
+        <div class="m">16–19 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day09">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--ys)"></div>
+      <div class="sumTitle">
+        <div class="t">16 апреля (чт) — 🚄 Фэнхуан → Гуйлинь → Яншо + 🏨 заселение</div>
+        <div class="m">Yangshuo Yuyuan Resort • 16–20 апр</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🚄 Поезд (поиск)</h3><ul><li>Откуда: 凤凰古城站</li>
+<li>Куда: 桂林北站 (Guilin North) — чаще удобнее</li>
+<li>Дата: 4月16日 • Ваш поезд: ____ ____–____</li></ul><div class='sep'></div>
+<h3>🚖 Гуйлинь → Яншо (до отеля)</h3><ul><li>Отель: Yangshuo Yuyuan Resort</li>
+<li>Китайское название: 阳朔遇源景舍（十里画廊遇龙河店）
+广西壮族自治区桂林市阳朔县十里画廊遇龙河景区附近（建议用Trip中文地址替换）</li>
+<li>Ориентир-район: 阳朔县十里画廊遇龙河景区</li>
+<li>Время: 1ч20–1ч40 • ¥180–240</li></ul><div class='sep'></div>
+<h3>🏨 Отель (Яншо) — 16–20 апреля</h3><ul><li>Yangshuo Yuyuan Resort</li>
+<li>Адрес: (вставьте из Trip)</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=桂林北站' target='_blank' rel='noopener'>🟦 Amap: 桂林北站</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c09_01" readonly>桂林北站 (Guilin North Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c09_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('桂林北站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c09_02" readonly>阳朔遇源景舍（十里画廊遇龙河店）
+广西壮族自治区桂林市阳朔县十里画廊遇龙河景区附近（建议用Trip中文地址替换）</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c09_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('阳朔遇源景舍（十里画廊遇龙河店）
+广西壮族自治区桂林市阳朔县十里画廊遇龙河景区附近（建议用Trip中文地址替换）')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c09_03" readonly>阳朔县十里画廊遇龙河景区</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c09_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('阳朔县十里画廊遇龙河景区')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c09_04" readonly>Trip/12306 поиск: 凤凰古城站 → 桂林北站 • 4月16日</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c09_04')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day10">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--ys)"></div>
+      <div class="sumTitle">
+        <div class="t">17 апреля (пт) — Яншо: Yulong River + Shili Gallery 🚲</div>
+        <div class="m">Электробайк/велосипед • прогулки • фото</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>Аренда электробайка рядом с отелем</li>
+<li>遇龙河 (Yulong River) — прогулка/плоты по желанию</li>
+<li>十里画廊 (Shili Gallery)</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c10_01" readonly>遇龙河</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c10_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('遇龙河')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c10_02" readonly>十里画廊</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c10_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('十里画廊')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day11">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--ys)"></div>
+      <div class="sumTitle">
+        <div class="t">18 апреля (сб) — Яншо: Xingping + река Ли 🚤</div>
+        <div class="m">“вид с 20 юаней” • прогулки • фото</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>DiDi до 兴坪古镇 (Xingping Ancient Town) — 40–60 минут</li>
+<li>兴坪码头 / виды на 漓江 (река Ли)</li>
+<li>Возвращение в отель</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c11_01" readonly>兴坪古镇</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c11_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('兴坪古镇')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c11_02" readonly>兴坪码头</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c11_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('兴坪码头')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c11_03" readonly>漓江</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c11_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('漓江')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day12">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--ys)"></div>
+      <div class="sumTitle">
+        <div class="t">19 апреля (вс) — Яншо: свободный день + подготовка к поезду 🚄</div>
+        <div class="m">Проверка билетов на 20 апреля</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>✅ Что сделать</h3><ul><li>Проверить/купить поезд: 阳朔站 → 广州南站 (дата: 4月20日)</li>
+<li>Сохранить вокзал Yangshuo Station в DiDi</li>
+<li>Собрать вещи (утром ранний выезд удобнее)</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c12_01" readonly>阳朔站 (Yangshuo Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c12_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('阳朔站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c12_02" readonly>Trip/12306 поиск: 阳朔站 → 广州南站 • 4月20日</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c12_02')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+<details class="city" id="city06">
+  <summary>
+    <div class="cityLeft">
+      <div class="cityBadge" style="background:var(--gz)"></div>
+      <div class="cityTitle">
+        <div class="t">Гуанчжоу</div>
+        <div class="m">20–23 апреля</div>
+      </div>
+    </div>
+    <div class="cityRight">Открыть ▾</div>
+  </summary>
+  <div style="padding-bottom:2px">
+    
+<details class="day" id="day13">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--gz)"></div>
+      <div class="sumTitle">
+        <div class="t">20 апреля (пн) — 🚄 Яншо → Гуанчжоу + 🏨 заселение</div>
+        <div class="m">Echarm PLUS • 20–23 апр • Wuyangcun</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🚄 Поезд (поиск)</h3><ul><li>Откуда: 阳朔站 (Yangshuo Station)</li>
+<li>Куда: 广州南站 (Guangzhou South)</li>
+<li>Дата: 4月20日 • Ваш поезд: ____ ____–____</li></ul><div class='sep'></div>
+<h3>🏨 Отель (Гуанчжоу) — 20–23 апреля</h3><ul><li>Echarm PLUS Hotel (Guangzhou Zhujiang New Town Wuyangcun Subway Station)</li>
+<li>Китайское название: 宜尚PLUS酒店（广州珠江新城五羊邨地铁站店）</li>
+<li>Адрес (CN): 广州市天河区珠江新城五羊邨</li>
+<li>Метро: 五羊邨站 (Wuyangcun)</li></ul><div class='sep'></div>
+<h3>🚖 Вокзал → отель</h3><ul><li>DiDi/такси: 35–60 минут • ¥80–140</li>
+<li>Метро возможно, но с чемоданами такси проще.</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=广州南站' target='_blank' rel='noopener'>🟦 Amap: 广州南站</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c13_01" readonly>广州南站 (Guangzhou South Railway Station)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c13_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('广州南站')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c13_02" readonly>宜尚PLUS酒店（广州珠江新城五羊邨地铁站店）</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c13_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('宜尚PLUS酒店（广州珠江新城五羊邨地铁站店）')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c13_03" readonly>广州市天河区珠江新城五羊邨</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c13_03')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('广州市天河区珠江新城五羊邨')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c13_04" readonly>Trip/12306 поиск: 阳朔站 → 广州南站 • 4月20日</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c13_04')">📋 Скопировать</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day14">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--gz)"></div>
+      <div class="sumTitle">
+        <div class="t">21 апреля (вт) — Гуанчжоу: Canton Tower + вечерние виды 🌆</div>
+        <div class="m">广州塔 • 珠江新城 • прогулки</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>广州塔 (Canton Tower) — лучше ближе к закату</li>
+<li>珠江新城 (Zhujiang New Town)</li>
+<li>Ночной круиз по желанию</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c14_01" readonly>广州塔</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c14_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('广州塔')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c14_02" readonly>珠江新城</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c14_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('珠江新城')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day15">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--gz)"></div>
+      <div class="sumTitle">
+        <div class="t">22 апреля (ср) — Гуанчжоу: старый район / прогулки / шопинг</div>
+        <div class="m">北京路 • 沙面岛 • свободный вечер</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>🧭 План</h3><ul><li>北京路步行街 (Beijing Road)</li>
+<li>沙面岛 (Shamian Island)</li>
+<li>Вечер: ужин / сборы к перелёту</li></ul><div class='sep'></div>
+        
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c15_01" readonly>北京路步行街</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c15_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('北京路步行街')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c15_02" readonly>沙面岛</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c15_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('沙面岛')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+
+<details class="day" id="day16">
+  <summary>
+    <div class="sumLeft">
+      <div class="badge" style="background:var(--bj)"></div>
+      <div class="sumTitle">
+        <div class="t">23 апреля (чт) — ✈ Гуанчжоу → Пекин → Москва</div>
+        <div class="m">MU6302 07:35 CAN→PKX 10:25 • MU2075 11:55 PKX→SVO 15:25</div>
+      </div>
+    </div>
+    <div class="sumRight">Открыть ▾</div>
+  </summary>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <h3>✈️ Перелёты</h3><ul><li>MU6302: 07:35 • CAN (广州白云国际机场) → 10:25 • PKX</li>
+<li>MU2075: 11:55 • PKX → 15:25 • SVO</li></ul><div class='sep'></div>
+<h3>🚖 Отель → аэропорт CAN</h3><ul><li>Такси/DiDi: 40–60 мин • ¥120–180</li>
+<li>Метро: Line 5 → пересадка → Line 3 → аэропорт • ¥8–12 (если удобно с багажом)</li></ul><div class='sep'></div>
+        <div class='sep'></div><h3>🗺️ Быстрые ссылки</h3><div class='row'><a class='chip gray' href='https://uri.amap.com/search?keyword=广州白云国际机场' target='_blank' rel='noopener'>🟦 Amap: 广州白云国际机场</a></div>
+      </div>
+      <div class="card copyBox">
+        <h3>📋 Копировать в DiDi / Trip (CN)</h3>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c16_01" readonly>广州白云国际机场 (Guangzhou Baiyun International Airport, CAN)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c16_01')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('广州白云国际机场')">🟦 Amap</button></div>
+        </div>
+        
+        <div class="copyBlock">
+          <textarea class="copy" id="c16_02" readonly>北京大兴国际机场 (PKX)</textarea>
+          <div class="btns"><button class='btnCopy' onclick="copyText('c16_02')">📋 Скопировать</button><button class='btnMap' onclick="openAmap('北京大兴国际机场')">🟦 Amap</button></div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</details>
+
+  </div>
+</details>
+
+
+  
+  </section>
+
+  <section class="screen" id="screen-food" aria-label="Еда">
+    
+<div class="sectionTitle">Чунцин</div>
+<div class="card">
+  <h3>🥘 Hot Pot в Чунцине (重庆火锅)</h3>
+  <div class="mini">В Чунцине по умолчанию очень остро — лучше сразу просить «инь-ян» или неострый бульон.</div>
+
+  <div class="sep"></div>
+  <h3>🔎 Найти рядом</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="food_hotpot_search">重庆火锅</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('food_hotpot_search')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('重庆火锅')">🟦 Открыть в Amap</button>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+  <h3>🗣️ Фразы для официанта (CN)</h3>
+
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="food_mild">我们想要不辣的锅底。</textarea>
+    <div class="btns"><button class="btnCopy" onclick="copyText('food_mild')">📋 Скопировать</button></div>
+    <div class="mini">Не острый бульон.</div>
+  </div>
+
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="food_yinyang">我们要鸳鸯锅，一半辣，一半不辣。</textarea>
+    <div class="btns"><button class="btnCopy" onclick="copyText('food_yinyang')">📋 Скопировать</button></div>
+    <div class="mini">Инь-ян: половина острый / половина не острый.</div>
+  </div>
+
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="food_nospicy">我不太能吃辣。</textarea>
+    <div class="btns"><button class="btnCopy" onclick="copyText('food_nospicy')">📋 Скопировать</button></div>
+    <div class="mini">Я плохо переношу острое.</div>
+  </div>
+
+  <div class="sep"></div>
+  <h3>✅ Что брать «без сюрпризов»</h3>
+  <ul>
+    <li>牛肉 — говядина</li>
+    <li>羊肉 — баранина</li>
+    <li>土豆片 — картофель</li>
+    <li>金针菇 — эноки</li>
+    <li>豆腐 — тофу</li>
+  </ul>
+  <div class="mini">Если сомневаешься — закажи 清汤锅 (не острый бульон).</div>
+
+  <div class="sep"></div>
+  <h3>📖 Для справки</h3>
+  <div class="row">
+    <a class="chip gray" href="https://radiotochki.net/blog/travel/kitayskiy-hot-pot-hogo-polnoe-rukovodstvo-dlya-novichkov-ot-vybora-bulona-do-sekretov-sousa.html" target="_blank" rel="noopener">
+      Открыть руководство про хот‑пот
+    </a>
+  </div>
+</div>
+
+  </section>
+
+  <section class="screen" id="screen-addrs" aria-label="Адреса">
+    
+<div class="sectionTitle">Отели (CN адреса)</div>
+
+<div class="card copyBox">
+  <h3>🏨 Чунцин — 重庆假日江畔酒店（解放碑洪崖洞店）</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_cq_hotel">重庆假日江畔酒店（解放碑洪崖洞店）
+重庆市渝中区沧白路73号 永中国际大厦15楼（英文地址转写，建议用Trip中文地址替换）</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_cq_hotel')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('重庆假日江畔酒店 解放碑洪崖洞店')">🟦 Amap</button>
+    </div>
+  </div>
+</div>
+
+<div class="card copyBox" style="margin-top:12px">
+  <h3>🏨 Чжанцзяцзе — 曼缘度假酒店（张家界国家森林公园标志门店）</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_zjj_hotel">曼缘度假酒店（张家界国家森林公园标志门店）
+张家界市武陵源区吴家峪居委会卢家坡（靠近：武陵源标志门/国家森林公园标志门）（建议用Trip中文地址替换）</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_zjj_hotel')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('曼缘度假酒店 张家界国家森林公园标志门店')">🟦 Amap</button>
+    </div>
+  </div>
+</div>
+
+<div class="card copyBox" style="margin-top:12px">
+  <h3>🏨 Фэнхуан — 凤凰舒依民宿（凤凰古城店）</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_fh_hotel">凤凰舒依民宿（凤凰古城店）
+湖南省湘西土家族苗族自治州凤凰县沱江镇西区坡74号（英文地址转写，建议用Trip中文地址替换）</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_fh_hotel')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('凤凰舒依民宿 凤凰古城店')">🟦 Amap</button>
+    </div>
+  </div>
+</div>
+
+<div class="card copyBox" style="margin-top:12px">
+  <h3>🏨 Яншо — 阳朔遇源景舍（十里画廊遇龙河店）</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_ys_hotel">阳朔遇源景舍（十里画廊遇龙河店）
+广西壮族自治区桂林市阳朔县十里画廊遇龙河景区附近（建议用Trip中文地址替换）</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_ys_hotel')">📋 Скопировать</button>
+      <button class="btnMap" onclick="openAmap('阳朔遇源景舍 十里画廊遇龙河店')">🟦 Amap</button>
+    </div>
+  </div>
+</div>
+
+<div class="sectionTitle">Ключевые станции/аэропорты</div>
+<div class="card copyBox">
+  <h3>🚉 Вокзалы</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_stations">重庆北站
+张家界西站
+凤凰古城站
+桂林北站
+阳朔站
+广州南站</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_stations')">📋 Скопировать списком</button>
+    </div>
+  </div>
+  <h3>✈️ Аэропорты</h3>
+  <div class="copyBlock">
+    <textarea class="copy" readonly id="addr_airports">北京大兴国际机场
+重庆江北国际机场 T3
+广州白云国际机场</textarea>
+    <div class="btns">
+      <button class="btnCopy" onclick="copyText('addr_airports')">📋 Скопировать списком</button>
+    </div>
+  </div>
+</div>
+
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Навигация">
+  <button class="tab active" id="tab-route" onclick="setTab('route')" aria-controls="screen-route" aria-selected="true">
+    <div class="ico">🧭</div><div>Маршрут</div>
+  </button>
+  <button class="tab" id="tab-food" onclick="setTab('food')" aria-controls="screen-food" aria-selected="false">
+    <div class="ico">🍜</div><div>Еда</div>
+  </button>
+  <button class="tab" id="tab-addrs" onclick="setTab('addrs')" aria-controls="screen-addrs" aria-selected="false">
+    <div class="ico">📍</div><div>Адреса</div>
+  </button>
+</nav>
+<div class="mini" style="margin:16px 2px 0 2px">
+    <b>Как довести до «100% боевого»:</b><br>
+    1) Trip → каждый отель → «Адрес» → копируй китайский адрес и вставь вместо строк «вставьте из Trip».<br>
+    2) Купи поезда на 12/15/16/20 апреля по подсказкам справа.<br>
+    3) На каждый переезд: копируй CN → вставляй в DiDi.
+  </div>
+</div>
+
+<div class="stickyHelp">✅ Вкладки внизу: маршрут / еда / адреса</div>
+
+<script>
+  function copyText(id){
+    const el = document.getElementById(id);
+    el.select();
+    el.setSelectionRange(0, 999999);
+    (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject())
+      .then(() => flashCopied(el))
+      .catch(() => { try{ document.execCommand('copy'); flashCopied(el);}catch(e){} });
+  }
+  function flashCopied(el){
+    const old = el.value;
+    el.value = "✅ Скопировано! " + old;
+    setTimeout(()=>{ el.value = old; }, 900);
+  }
+  function openAmap(q){
+    // Prefer opening AMap app via URL scheme; fall back to web if the app isn't installed.
+    const scheme = "iosamap://path?sourceApplication=ChinaTrip&dname=" + encodeURIComponent(q) + "&dev=0&t=0";
+    const fallback = "https://uri.amap.com/search?keyword=" + encodeURIComponent(q);
+    let hidden = false;
+    const onVis = () => { if (document.hidden) hidden = true; };
+    document.addEventListener("visibilitychange", onVis, { once:false });
+
+    window.location.href = scheme;
+
+    setTimeout(() => {
+      if (!hidden) window.location.href = fallback;
+      document.removeEventListener("visibilitychange", onVis);
+    }, 1200);
+  }
+function expandAll(open){
+    document.querySelectorAll('details.city').forEach(c=> c.open = open);
+    document.querySelectorAll('details.day').forEach(d=> d.open = open);
+  }
+  function scrollTopSmooth(){ window.scrollTo({top:0, behavior:'smooth'}); }
+
+  if('serviceWorker' in navigator){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
+
+  // --- Progress (based on device time; no calendar permissions needed) ---
+  const TRIP_START = new Date(Date.UTC(2026, 3, 8, 0, 0, 0));  // 2026-04-08
+  const TRIP_END   = new Date(Date.UTC(2026, 3, 23, 23, 59, 59)); // 2026-04-23
+  const DAY_MS = 24*60*60*1000;
+
+  function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+
+  function fmtDate(d){
+    const dd = String(d.getUTCDate()).padStart(2,'0');
+    const mm = String(d.getUTCMonth()+1).padStart(2,'0');
+    return `${dd}.${mm}`;
+  }
+
+  function updateProgress(){
+    const now = new Date();
+    // convert to UTC date-time
+    const nowUtc = new Date(now.getTime() + now.getTimezoneOffset()*60000);
+    const total = TRIP_END - TRIP_START;
+    const done = nowUtc - TRIP_START;
+    const pct = clamp01(done / total);
+    const p = Math.round(pct*100);
+    const fill = document.getElementById('progressFill');
+    const txt = document.getElementById('progressText');
+    const cd = document.getElementById('countdownText');
+    if(fill) fill.style.width = `${p}%`;
+
+    const daysTotal = Math.floor((TRIP_END - TRIP_START)/DAY_MS) + 1; // inclusive
+    const dayIndex = Math.floor((nowUtc - TRIP_START)/DAY_MS) + 1;
+    if (nowUtc < TRIP_START){
+      txt.textContent = `До поездки: 0% • старт ${fmtDate(TRIP_START)}`;
+      const left = Math.ceil((TRIP_START - nowUtc)/DAY_MS);
+      cd.textContent = `Старт через: ${left} дн.`;
+      setTodayPill(null);
+    } else if (nowUtc > TRIP_END){
+      txt.textContent = `Поездка завершена: 100% • до ${fmtDate(TRIP_END)}`;
+      cd.textContent = `Готово`;
+      setTodayPill(null);
+    } else {
+      txt.textContent = `Прогресс: ${p}% • день ${dayIndex}/${daysTotal}`;
+      const left = Math.ceil((TRIP_END - nowUtc)/DAY_MS);
+      cd.textContent = `Осталось: ${left} дн.`;
+      setTodayPill(dayIndex);
+      openToday(dayIndex);
+    }
+  }
+
+  function setTodayPill(dayIndex){
+    const pill = document.getElementById('todayPill');
+    const label = document.getElementById('todayLabel');
+    if(!pill || !label) return;
+    if(!dayIndex){
+      pill.style.display = 'none';
+      return;
+    }
+    const map = {
+      1:'8 апреля • перелёт',
+      2:'9 апреля • Чунцин',
+      3:'10 апреля • Чунцин',
+      4:'11 апреля • Чунцин',
+      5:'12 апреля • Чжанцзяцзе',
+      6:'13 апреля • парк',
+      7:'14 апреля • парк',
+      8:'15 апреля • Фэнхуан',
+      9:'16 апреля • Яншо',
+      10:'17 апреля • Яншо',
+      11:'18 апреля • Яншо',
+      12:'19 апреля • Яншо',
+      13:'20 апреля • Гуанчжоу',
+      14:'21 апреля • Гуанчжоу',
+      15:'22 апреля • Гуанчжоу',
+      16:'23 апреля • вылет'
+    };
+    label.textContent = map[dayIndex] || `день ${dayIndex}`;
+    pill.style.display = 'inline-flex';
+  }
+
+  // Open today's city/day once per session
+  function openToday(dayIndex){
+    try{
+      if(sessionStorage.getItem('openedToday') === String(dayIndex)) return;
+      // Map dayIndex to detail ids created in the file (day01..day16).
+      const dayId = 'day' + String(dayIndex).padStart(2,'0');
+      const dayEl = document.getElementById(dayId);
+      if(dayEl){
+        // Ensure parent city is open
+        const cityEl = dayEl.closest('details.city');
+        if(cityEl) cityEl.open = true;
+        dayEl.open = true;
+        // gentle scroll
+        setTimeout(()=> dayEl.scrollIntoView({behavior:'smooth', block:'start'}), 400);
+        sessionStorage.setItem('openedToday', String(dayIndex));
+      }
+    }catch(e){}
+  }
+
+  // --- Export trip to Calendar (.ics) ---
+  function exportICS(){
+    // Minimal all-day events in local time; imported into Apple Calendar/Google Calendar.
+    const lines = [];
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+    function dt(y,m,d){ // all-day DTSTART/DTEND use YYYYMMDD
+      const mm = String(m).padStart(2,'0');
+      const dd = String(d).padStart(2,'0');
+      return `${y}${mm}${dd}`;
+    }
+    const items = [
+      ['Перелёт Москва → Пекин', 2026,4,8],
+      ['Пекин → Чунцин + заселение', 2026,4,9],
+      ['Чунцин: прогулки', 2026,4,10],
+      ['Чунцин: подготовка к поезду', 2026,4,11],
+      ['Поезд Чунцин → Чжанцзяцзе + заселение', 2026,4,12],
+      ['Парк Аватара: классический маршрут', 2026,4,13],
+      ['Чжанцзяцзе: второй день', 2026,4,14],
+      ['Поезд Чжанцзяцзе → Фэнхуан', 2026,4,15],
+      ['Фэнхуан → Гуйлинь → Яншо + заселение', 2026,4,16],
+      ['Яншо: Yulong River + Shili Gallery', 2026,4,17],
+      ['Яншо: Xingping + река Ли', 2026,4,18],
+      ['Яншо: подготовка к поезду', 2026,4,19],
+      ['Поезд Яншо → Гуанчжоу + заселение', 2026,4,20],
+      ['Гуанчжоу: Canton Tower', 2026,4,21],
+      ['Гуанчжоу: старый район', 2026,4,22],
+      ['Гуанчжоу → Пекин → Москва', 2026,4,23],
+    ];
+    lines.push('BEGIN:VCALENDAR');
+    lines.push('VERSION:2.0');
+    lines.push('PRODID:-//China Trip//RU');
+    lines.push('CALSCALE:GREGORIAN');
+    items.forEach((it, i)=>{
+      const [title,y,mo,da]=it;
+      const uid = `china-trip-${y}${mo}${da}-${i}@local`;
+      // All-day event: DTEND is next day
+      const start = dt(y,mo,da);
+      const endDate = new Date(Date.UTC(y, mo-1, da) + 24*60*60*1000);
+      const end = dt(endDate.getUTCFullYear(), endDate.getUTCMonth()+1, endDate.getUTCDate());
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:'+uid);
+      lines.push('DTSTAMP:'+stamp);
+      lines.push('SUMMARY:'+title);
+      lines.push('DTSTART;VALUE=DATE:'+start);
+      lines.push('DTEND;VALUE=DATE:'+end);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+
+    const blob = new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'china-trip-2026.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  }
+
+  
+  function setTab(key){
+    const keys = ['route','food','addrs'];
+    keys.forEach(k=>{
+      const s = document.getElementById('screen-'+k);
+      const t = document.getElementById('tab-'+k);
+      const on = (k===key);
+      if(s) s.classList.toggle('active', on);
+      if(t){
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    });
+    try{ localStorage.setItem('activeTab', key); }catch(e){}
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // restore tab
+  try{
+    const saved = localStorage.getItem('activeTab');
+    if(saved && ['route','food','addrs'].includes(saved)) setTab(saved);
+  }catch(e){}
+  
+  updateProgress();
+  setInterval(updateProgress, 60*1000);
+</script>
+</body>
+</html>
